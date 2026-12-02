@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALU Simulator (4-Bit &amp; 8-Bit)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container mode-4" id="app">
+    <h1 id="pageTitle">4-Bit ALU Simulator</h1>
+    <p class="subtitle">Computer Organization &amp; Architecture Project</p>
+
+    <!-- Bit Mode Switch -->
+    <div class="mode-bar">
+      <span>Mode:</span>
+      <button class="mode-btn active" id="mode-4" onclick="setBitMode(4)">4-Bit (0 to 15)</button>
+      <button class="mode-btn" id="mode-8" onclick="setBitMode(8)">8-Bit (0 to 255)</button>
+    </div>
+
+    <!-- Quick Examples -->
+    <div class="examples">
+      <span>Try examples:</span>
+      <button onclick="loadExample(5, 3, 'ADD', 4)">5 + 3</button>
+      <button onclick="loadExample(12, 6, 'ADD', 4)">12 + 6 (Carry)</button>
+      <button onclick="loadExample(6, 3, 'AND', 4)">6 AND 3</button>
+      <button onclick="loadExample(5, 5, 'SUB', 4)">5 - 5 (Zero)</button>
+      <button onclick="loadExample(11, 15, 'SUB', 4)">11 - 15 (Borrow)</button>
+      <button onclick="loadExample(200, 100, 'ADD', 8)">200 + 100 (8-Bit)</button>
+    </div>
+
+    <!-- Step 1: Inputs -->
+    <div class="box">
+      <h2>1. Enter Two Numbers (<span id="rangeText">0 to 15</span>)</h2>
+
+      <div class="input-row">
+        <!-- Input A -->
+        <div class="input-card">
+          <div class="input-top">
+            <strong>Input A</strong>
+            <div>
+              <button class="small-btn" onclick="changeNumber('A', -1)">-</button>
+              <input type="number" id="inputA" value="5" min="0" max="15" oninput="updateFromInput()">
+              <button class="small-btn" onclick="changeNumber('A', 1)">+</button>
+            </div>
+          </div>
+          <p class="binary-text">Binary: <span id="binA">0101</span></p>
+
+          <div class="bits">
+            <button class="bit-btn high-bit" id="a-bit-0" onclick="toggleBit('A', 0)">0<small>128</small></button>
+            <button class="bit-btn high-bit" id="a-bit-1" onclick="toggleBit('A', 1)">0<small>64</small></button>
+            <button class="bit-btn high-bit" id="a-bit-2" onclick="toggleBit('A', 2)">0<small>32</small></button>
+            <button class="bit-btn high-bit" id="a-bit-3" onclick="toggleBit('A', 3)">0<small>16</small></button>
+            <button class="bit-btn" id="a-bit-4" onclick="toggleBit('A', 4)">0<small>8</small></button>
+            <button class="bit-btn" id="a-bit-5" onclick="toggleBit('A', 5)">1<small>4</small></button>
+            <button class="bit-btn" id="a-bit-6" onclick="toggleBit('A', 6)">0<small>2</small></button>
+            <button class="bit-btn" id="a-bit-7" onclick="toggleBit('A', 7)">1<small>1</small></button>
+          </div>
+        </div>
+
+        <!-- Input B -->
+        <div class="input-card" id="cardB">
+          <div class="input-top">
+            <strong>Input B</strong>
+            <div>
+              <button class="small-btn" onclick="changeNumber('B', -1)">-</button>
+              <input type="number" id="inputB" value="3" min="0" max="15" oninput="updateFromInput()">
+              <button class="small-btn" onclick="changeNumber('B', 1)">+</button>
+            </div>
+          </div>
+          <p class="binary-text">Binary: <span id="binB">0011</span></p>
+
+          <div class="bits">
+            <button class="bit-btn high-bit" id="b-bit-0" onclick="toggleBit('B', 0)">0<small>128</small></button>
+            <button class="bit-btn high-bit" id="b-bit-1" onclick="toggleBit('B', 1)">0<small>64</small></button>
+            <button class="bit-btn high-bit" id="b-bit-2" onclick="toggleBit('B', 2)">0<small>32</small></button>
+            <button class="bit-btn high-bit" id="b-bit-3" onclick="toggleBit('B', 3)">0<small>16</small></button>
+            <button class="bit-btn" id="b-bit-4" onclick="toggleBit('B', 4)">0<small>8</small></button>
+            <button class="bit-btn" id="b-bit-5" onclick="toggleBit('B', 5)">0<small>4</small></button>
+            <button class="bit-btn" id="b-bit-6" onclick="toggleBit('B', 6)">1<small>2</small></button>
+            <button class="bit-btn" id="b-bit-7" onclick="toggleBit('B', 7)">1<small>1</small></button>
+          </div>
+
+          <p id="notNote" class="note" style="display: none;">
+            Input B is ignored during NOT operation.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Select Operation -->
+    <div class="box">
+      <h2>2. Choose ALU Operation</h2>
+      <div class="ops">
+        <button class="op-btn active" id="op-ADD" onclick="setOperation('ADD')">ADD (+)</button>
+        <button class="op-btn" id="op-SUB" onclick="setOperation('SUB')">SUB (-)</button>
+        <button class="op-btn" id="op-AND" onclick="setOperation('AND')">AND (&amp;)</button>
+        <button class="op-btn" id="op-OR" onclick="setOperation('OR')">OR (|)</button>
+        <button class="op-btn" id="op-XOR" onclick="setOperation('XOR')">XOR (^)</button>
+        <button class="op-btn" id="op-NOT" onclick="setOperation('NOT')">NOT (~A)</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Result & Flags -->
+    <div class="box">
+      <h2>3. Output &amp; Flags</h2>
+
+      <div class="result-banner">
+        <div id="resultEquation" class="equation">5 + 3 = 8</div>
+        <div id="resultBinary" class="equation-bin">0101 + 0011 = 1000</div>
+      </div>
+
+      <!-- Bit-by-bit Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th class="high-bit">Bit 7 (128)</th>
+              <th class="high-bit">Bit 6 (64)</th>
+              <th class="high-bit">Bit 5 (32)</th>
+              <th class="high-bit">Bit 4 (16)</th>
+              <th>Bit 3 (8)</th>
+              <th>Bit 2 (4)</th>
+              <th>Bit 1 (2)</th>
+              <th>Bit 0 (1)</th>
+              <th>Decimal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="carryRow" class="carry-row">
+              <td>Carry</td>
+              <td class="high-bit" id="c-0">0</td>
+              <td class="high-bit" id="c-1">0</td>
+              <td class="high-bit" id="c-2">0</td>
+              <td class="high-bit" id="c-3">0</td>
+              <td id="c-4">0</td>
+              <td id="c-5">0</td>
+              <td id="c-6">0</td>
+              <td id="c-7">0</td>
+              <td id="c-out">Out: 0</td>
+            </tr>
+            <tr>
+              <td>Input A</td>
+              <td class="high-bit" id="a-0">0</td>
+              <td class="high-bit" id="a-1">0</td>
+              <td class="high-bit" id="a-2">0</td>
+              <td class="high-bit" id="a-3">0</td>
+              <td id="a-4">0</td>
+              <td id="a-5">1</td>
+              <td id="a-6">0</td>
+              <td id="a-7">1</td>
+              <td id="a-dec">5</td>
+            </tr>
+            <tr id="rowB">
+              <td id="labelB">Input B</td>
+              <td class="high-bit" id="b-0">0</td>
+              <td class="high-bit" id="b-1">0</td>
+              <td class="high-bit" id="b-2">0</td>
+              <td class="high-bit" id="b-3">0</td>
+              <td id="b-4">0</td>
+              <td id="b-5">0</td>
+              <td id="b-6">1</td>
+              <td id="b-7">1</td>
+              <td id="b-dec">3</td>
+            </tr>
+            <tr class="result-row">
+              <td>Result</td>
+              <td class="high-bit" id="r-0">0</td>
+              <td class="high-bit" id="r-1">0</td>
+              <td class="high-bit" id="r-2">0</td>
+              <td class="high-bit" id="r-3">0</td>
+              <td id="r-4">1</td>
+              <td id="r-5">0</td>
+              <td id="r-6">0</td>
+              <td id="r-7">0</td>
+              <td id="r-dec">8</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="explanation" class="explanation"></p>
+
+      <!-- Status Flags -->
+      <h3>Status Flags</h3>
+      <div class="flags">
+        <div class="flag-box" id="boxZ">
+          <div class="flag-title">Zero Flag (Z)</div>
+          <div class="flag-val" id="flagZ">0</div>
+          <p id="descZ">1 when result is 0000</p>
+        </div>
+
+        <div class="flag-box" id="boxC">
+          <div class="flag-title">Carry / Borrow (C)</div>
+          <div class="flag-val" id="flagC">0</div>
+          <p>1 on ADD overflow or SUB borrow</p>
+        </div>
+
+        <div class="flag-box" id="boxS">
+          <div class="flag-title">Sign Flag (S)</div>
+          <div class="flag-val" id="flagS">0</div>
+          <p id="descS">Same as Bit 3 (1 = negative in signed)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

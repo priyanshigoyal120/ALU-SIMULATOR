@@ -1,0 +1,595 @@
+/* =========================================================
+   ALU Simulator — Fresh Mint, Emerald Teal & Coral Theme
+   Clean, attractive styling with smooth transitions
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  background-color: #eef7f6;
+  /* Soft fresh radial glow + subtle dot texture */
+  background-image:
+    radial-gradient(circle at top left, #dff3ef 0%, transparent 45%),
+    radial-gradient(circle at bottom right, #e5eefc 0%, transparent 45%),
+    radial-gradient(#c6dfdc 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  color: #163033;
+  padding: 28px 18px 48px;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Hide upper 4 bits (128, 64, 32, 16) when in 4-bit mode */
+.mode-4 .high-bit {
+  display: none;
+}
+
+/* Stack Input A and Input B nicely in 8-bit mode so all 8 buttons have plenty of room */
+.mode-8 .input-row {
+  flex-direction: column;
+}
+
+/* Headings */
+h1 {
+  text-align: center;
+  font-size: 31px;
+  letter-spacing: -0.5px;
+  color: #0f4c5c;
+  margin-bottom: 6px;
+  animation: fadeDown 0.45s ease;
+}
+
+.subtitle {
+  text-align: center;
+  color: #4f6d73;
+  margin-bottom: 20px;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  animation: fadeDown 0.55s ease;
+}
+
+h2 {
+  font-size: 17px;
+  margin-bottom: 16px;
+  color: #0f4c5c;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e6f4f1;
+}
+
+h3 {
+  font-size: 15px;
+  margin: 22px 0 12px;
+  color: #0f4c5c;
+  letter-spacing: 0.4px;
+}
+
+/* Mode Switcher */
+.mode-bar {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.mode-bar span {
+  font-size: 14px;
+  font-weight: bold;
+  color: #3f5d63;
+  margin-right: 6px;
+}
+
+.mode-btn {
+  padding: 8px 18px;
+  margin: 4px;
+  border: 2px solid #b8dbd6;
+  background-color: #ffffff;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  color: #0f4c5c;
+  transition: transform 0.2s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+}
+
+.mode-btn:hover {
+  border-color: #0d9488;
+  background-color: #f0fdfa;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(13, 148, 136, 0.16);
+}
+
+.mode-btn:active {
+  transform: translateY(0);
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-color: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(13, 148, 136, 0.28);
+}
+
+/* Quick Example Buttons */
+.examples {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.examples span {
+  font-size: 13px;
+  font-weight: bold;
+  color: #4f6d73;
+  margin-right: 6px;
+}
+
+.examples button {
+  padding: 6px 13px;
+  margin: 4px;
+  border: 1.5px solid #c6e2de;
+  background-color: #ffffff;
+  color: #164e63;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.examples button:hover {
+  background-color: #e6f7f5;
+  border-color: #0d9488;
+  color: #0f766e;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.14);
+}
+
+.examples button:active {
+  transform: scale(0.96);
+}
+
+/* Main White Cards */
+.box {
+  background-color: #ffffff;
+  border: 1px solid #d7eae7;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 8px 24px rgba(15, 76, 92, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  animation: fadeUp 0.5s ease both;
+}
+
+.box:nth-of-type(3) {
+  animation-delay: 0.06s;
+}
+
+.box:nth-of-type(4) {
+  animation-delay: 0.12s;
+}
+
+.box:nth-of-type(5) {
+  animation-delay: 0.18s;
+}
+
+.box:hover {
+  border-color: #b7ded8;
+  box-shadow: 0 12px 28px rgba(15, 76, 92, 0.09);
+}
+
+/* Step 1: Inputs */
+.input-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.input-card {
+  flex: 1;
+  min-width: 260px;
+  background-color: #f6fbfa;
+  border: 1.5px solid #d5ebe7;
+  border-radius: 12px;
+  padding: 16px;
+  transition: opacity 0.28s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.input-card:hover {
+  border-color: #5eead4;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.08);
+}
+
+.input-card.dimmed {
+  opacity: 0.42;
+  transform: scale(0.985);
+}
+
+.input-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.input-top strong {
+  color: #0f4c5c;
+  font-size: 16px;
+}
+
+.input-top input {
+  width: 68px;
+  padding: 5px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  border: 1.5px solid #b5dad4;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #163033;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-top input:focus {
+  outline: none;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+
+.small-btn {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid #b5dad4;
+  background-color: #ffffff;
+  color: #0f766e;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.small-btn:hover {
+  background-color: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.small-btn:active {
+  transform: scale(0.92);
+}
+
+.binary-text {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 14px;
+  font-weight: bold;
+  color: #0d9488;
+  margin-bottom: 12px;
+}
+
+.bits {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Interactive Bit Toggle Switches */
+.bit-btn {
+  flex: 1;
+  min-width: 48px;
+  padding: 10px 4px;
+  border: 1.5px solid #c3e2dd;
+  background-color: #ffffff;
+  color: #163033;
+  border-radius: 10px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #d5ebe7;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.18s ease;
+}
+
+.bit-btn:hover {
+  border-color: #0d9488;
+  background-color: #f0fdfa;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 10px rgba(13, 148, 136, 0.16);
+}
+
+.bit-btn:active {
+  transform: translateY(1px) scale(0.96);
+  box-shadow: 0 1px 0 #0f766e;
+}
+
+.bit-btn small {
+  display: block;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: normal;
+  margin-top: 3px;
+  color: #5f7a80;
+  transition: color 0.2s ease;
+}
+
+.bit-btn.on {
+  background: linear-gradient(180deg, #14b8a6, #0d9488);
+  border-color: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.3);
+}
+
+.bit-btn.on:hover {
+  background: linear-gradient(180deg, #0d9488, #0f766e);
+}
+
+.bit-btn.on small {
+  color: #ccfbf1;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #9a3412;
+  background-color: #fff3e6;
+  border-left: 3px solid #f97316;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+
+/* Step 2: Operations */
+.ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.op-btn {
+  flex: 1;
+  min-width: 105px;
+  padding: 13px 10px;
+  border: 1.5px solid #c3e2dd;
+  background-color: #f6fbfa;
+  color: #0f4c5c;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+}
+
+.op-btn:hover {
+  background-color: #e6f7f5;
+  border-color: #0d9488;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(13, 148, 136, 0.14);
+}
+
+.op-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.op-btn.active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-color: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.3);
+}
+
+/* Step 3: Result Banner */
+.result-banner {
+  background: linear-gradient(135deg, #0f4c5c, #0d9488);
+  color: #ffffff;
+  text-align: center;
+  padding: 18px 14px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 20px rgba(15, 76, 92, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.result-banner.pop {
+  animation: resultPop 0.28s ease;
+}
+
+.equation {
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+}
+
+.equation-bin {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 15px;
+  margin-top: 6px;
+  color: #ccfbf1;
+}
+
+/* Bit-by-Bit Table */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1.5px solid #cce3df;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 15px;
+  background-color: #ffffff;
+}
+
+th, td {
+  border: 1px solid #e1efed;
+  padding: 9px 8px;
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+th {
+  background-color: #edf7f5;
+  color: #0f4c5c;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+td:first-child {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-weight: bold;
+  text-align: left;
+  background-color: #f7fbfb;
+  color: #0f4c5c;
+}
+
+tbody tr:hover td {
+  background-color: #f0fdfa;
+}
+
+.carry-row td {
+  background-color: #fff4e6;
+  color: #c2410c;
+  font-weight: bold;
+}
+
+.result-row td {
+  background-color: #d9f3ee;
+  color: #0b554e;
+  font-weight: bold;
+  border-top: 2px solid #0d9488;
+}
+
+/* Explanation Text */
+.explanation {
+  margin-top: 15px;
+  padding: 13px 16px;
+  background-color: #f0fdfa;
+  border: 1px solid #bce6df;
+  border-left: 4px solid #0d9488;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #163033;
+  transition: background-color 0.25s ease;
+}
+
+.explanation.fade-in {
+  animation: textFade 0.25s ease;
+}
+
+/* Status Flags */
+.flags {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.flag-box {
+  flex: 1;
+  min-width: 180px;
+  border: 1.5px solid #d5ebe7;
+  background-color: #f6fbfa;
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.flag-box:hover {
+  transform: translateY(-3px);
+}
+
+.flag-box.on {
+  background-color: #fff4e6;
+  border-color: #f97316;
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.18);
+  transform: translateY(-3px);
+}
+
+.flag-title {
+  font-weight: bold;
+  font-size: 14px;
+  color: #0f4c5c;
+  margin-bottom: 8px;
+}
+
+.flag-box.on .flag-title {
+  color: #9a3412;
+}
+
+.flag-val {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  border-radius: 50%;
+  background-color: #d9ece8;
+  color: #3f5d63;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.flag-box.on .flag-val {
+  background: linear-gradient(135deg, #fb923c, #ea580c);
+  color: #ffffff;
+  transform: scale(1.14);
+}
+
+.flag-box p {
+  font-size: 12px;
+  color: #547075;
+}
+
+/* Smooth Keyframe Animations */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes resultPop {
+  0% {
+    transform: scale(0.98);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes textFade {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
